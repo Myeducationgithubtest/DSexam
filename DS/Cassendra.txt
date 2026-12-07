@@ -1,0 +1,121 @@
+Python 2.7.15 (v2.7.15:ca079a3ea3, Apr 30 2018, 16:30:26) [MSC v.1500 64 bit (AMD64)] on win32
+Type "copyright", "credits" or "license()" for more information.
+>>> 
+ RESTART: C:\DataSciencPratical\apache-cassandra-3.11.4-bin\apache-cassandra-3.11.4\bin\cqlsh.py 
+
+WARNING: console codepage must be set to cp65001 to support utf-8 encoding on Windows platforms.
+If you experience encoding problems, change your console codepage with 'chcp 65001' before starting cqlsh.
+
+Connected to Test Cluster at 127.0.0.1:9042.
+[cqlsh 5.0.1 | Cassandra 3.11.4 | CQL spec 3.4.4 | Native protocol v4]
+Use HELP for help.
+WARNING: pyreadline dependency missing.  Install to enable tab completion.
+cqlsh> CREATE KEYSPACE Students
+WITH replication = {'class': 'SimpleStrategy', 'replication_factor' : 3};
+   ... AlreadyExists: Keyspace 'students' already exists
+cqlsh> Use Students;
+cqlsh:students> Create table StudentsDetails(
+            ... std_id int PRIMARYKEY,
+            ... std_name text,
+            ... std_add varchar,
+            ... std_no bigint,
+            ... std_age int,
+            ... );
+SyntaxException: line 2:11 no viable alternative at input 'PRIMARYKEY' (Create table StudentsDetails(std_id [int] PRIMARYKEY...)
+cqlsh:students> Create table StudentsDetails(
+            ... std_id int PRIMARY KEY,
+            ... std_name text,
+            ... std_add varchar,
+            ... std_no bigint,
+            ... std_age int,
+            ... );
+            ...             ...             ...             ... SyntaxException: line 4:12 mismatched input '.' expecting ')' (...PRIMARY KEY,std_name text,            [.]...)
+cqlsh:students> Create table StudentsDetails(
+            ... std_id int PRIMARY KEY,
+            ... std_name text,
+            ... std_add varchar,
+            ... std_no bigint,
+            ... std_age int,
+            ... );
+cqlsh:students> Insert into StudentsDetails(std_id, std_name, std_add, std_no, std_age) Values (1,'Ravi','Mumbai',8907671543,20);
+cqlsh:students> Insert into StudentsDetails(std_id, std_name, std_add, std_no, std_age) Values (1,'Raj','Mumbai',1234567890,20);
+cqlsh:students> Insert into StudentsDetails(std_id, std_name, std_add, std_no, std_age) Values (1,'John','Mumbai',9087654321,21);
+cqlsh:students> select * from StudentsDetails;
+
+ std_id | std_add | std_age | std_name | std_no
+--------+---------+---------+----------+------------
+      1 |  Mumbai |      21 |     John | 9087654321
+
+(1 rows)
+cqlsh:students> Insert into StudentsDetails(std_id, std_name, std_add, std_no, std_age) Values (2,'Raj','Mumbai',1234567890,20);
+cqlsh:students> Insert into StudentsDetails(std_id, std_name, std_add, std_no, std_age) Values (3,'Ravi','Mumbai',8907671543,20);
+cqlsh:students> select * from StudentsDetails;
+
+ std_id | std_add | std_age | std_name | std_no
+--------+---------+---------+----------+------------
+      1 |  Mumbai |      21 |     John | 9087654321
+      2 |  Mumbai |      20 |      Raj | 1234567890
+      3 |  Mumbai |      20 |     Ravi | 8907671543
+
+(3 rows)
+cqlsh:students> Update StudentsDetails set age=19 where std_id =2;
+InvalidRequest: Error from server: code=2200 [Invalid query] message="Undefined column name age"
+cqlsh:students> Update StudentsDetails set std_age=19 where std_id =2;
+cqlsh:students> select * from StudentsDetails;
+
+ std_id | std_add | std_age | std_name | std_no
+--------+---------+---------+----------+------------
+      1 |  Mumbai |      21 |     John | 9087654321
+      2 |  Mumbai |      19 |      Raj | 1234567890
+      3 |  Mumbai |      20 |     Ravi | 8907671543
+
+(3 rows)
+cqlsh:students> delete from StudentsDetails where std_id = 3;
+cqlsh:students> select * from StudentsDetails
+            ... ;
+
+ std_id | std_add | std_age | std_name | std_no
+--------+---------+---------+----------+------------
+      1 |  Mumbai |      21 |     John | 9087654321
+      2 |  Mumbai |      19 |      Raj | 1234567890
+
+(2 rows)
+cqlsh:students> alter table StudentsDetails Add (Marks float);
+cqlsh:students> select * from StudentsDetails
+            ... ;
+
+ std_id | marks | std_add | std_age | std_name | std_no
+--------+-------+---------+---------+----------+------------
+      1 |  null |  Mumbai |      21 |     John | 9087654321
+      2 |  null |  Mumbai |      19 |      Raj | 1234567890
+
+(2 rows)
+cqlsh:students> update table set marks = 60 where std_id = 1;
+SyntaxException: line 1:7 no viable alternative at input 'table' (update [table]...)
+cqlsh:students> Update table StudentsDetials set marks = 60 where std_id = 1;
+SyntaxException: line 1:7 no viable alternative at input 'table' (Update [table]...)
+cqlsh:students> Update StudentsDetials set marks = 60 where std_id = 1;
+InvalidRequest: Error from server: code=2200 [Invalid query] message="unconfigured table studentsdetials"
+cqlsh:students> Update StudentsDetails set marks=60.5 where std_id =2;
+cqlsh:students> Update StudentsDetails set marks=70 where std_id =1;
+cqlsh:students> select * from StudentsDetails;
+
+ std_id | marks | std_add | std_age | std_name | std_no
+--------+-------+---------+---------+----------+------------
+      1 |    70 |  Mumbai |      21 |     John | 9087654321
+      2 |  60.5 |  Mumbai |      19 |      Raj | 1234567890
+
+(2 rows)
+cqlsh:students> alter table StudentsDetails rename marks to std_marks;
+InvalidRequest: Error from server: code=2200 [Invalid query] message="Cannot rename non PRIMARY KEY part marks"
+cqlsh:students> alter table StudentsDetails rename std_id to student_id;
+cqlsh:students> select * from StudentsDetails
+            ... ;
+
+ student_id | marks | std_add | std_age | std_name | std_no
+------------+-------+---------+---------+----------+------------
+          1 |    70 |  Mumbai |      21 |     John | 9087654321
+          2 |  60.5 |  Mumbai |      19 |      Raj | 1234567890
+
+(2 rows)
+cqlsh:students> 
